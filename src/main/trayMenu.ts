@@ -9,7 +9,7 @@ import { app, BaseWindow, BrowserWindow, dialog, Menu, MenuItemConstructorOption
 import aboutHtml from "file://about.html?minify";
 
 import updater from "./updater";
-import { SETTINGS_DIR, THEMES_DIR } from "./utils/constants";
+import { SETTINGS_DIR } from "./utils/constants";
 
 const isTrayMenu = (template: MenuItemConstructorOptions[]) =>
     template.at(-1)?.role === "quit";
@@ -60,15 +60,15 @@ function createVencordMenuItems(): MenuItemConstructorOptions[] {
     return [
         { type: "separator" },
         {
-            id: "equicord",
-            label: "Equicord",
+            id: "hymncord",
+            label: "Hymncord",
             submenu: [
                 {
-                    label: "About Equicord",
+                    label: "About Hymncord",
                     click: () => openAboutWindow()
                 },
                 {
-                    label: "Update Equicord",
+                    label: "Update Hymncord",
                     visible: !IS_UPDATER_DISABLED,
                     async click(_item, window) {
                         if (isUpdating) return;
@@ -77,19 +77,19 @@ function createVencordMenuItems(): MenuItemConstructorOptions[] {
                         try {
                             const updateAvailable = await updater.fetchUpdate();
                             if (!updateAvailable) {
-                                return notify(window, "No Update Available", "You are already using the latest version of Equicord.");
+                                return notify(window, "No Update Available", "You are already using the latest version of Hymncord.");
                             }
 
                             const result = await updater.applyUpdate();
                             if (!result) {
-                                return notify(window, "Update Failed", "Failed to apply the update for Equicord.");
+                                return notify(window, "Update Failed", "Failed to apply the update for Hymncord.");
                             }
 
-                            await notify(window, "Update Successful", "Now relaunching Equicord to apply the update.");
+                            await notify(window, "Update Successful", "Now relaunching Hymncord to apply the update.");
                             app.relaunch();
                             app.exit();
                         } catch (e) {
-                            notify(window, "Update Error", `An error occurred while updating Equicord.\n\n${String(e)}`);
+                            notify(window, "Update Error", `An error occurred while updating Hymncord.\n\n${String(e)}`);
                         } finally {
                             isUpdating = false;
                         }
@@ -99,10 +99,6 @@ function createVencordMenuItems(): MenuItemConstructorOptions[] {
                 {
                     label: "Open Settings Folder",
                     click: () => shell.openPath(SETTINGS_DIR)
-                },
-                {
-                    label: "Open Themes Folder",
-                    click: () => shell.openPath(THEMES_DIR)
                 }
             ]
         }
@@ -113,7 +109,7 @@ export function patchTrayMenu(): void {
     const originalBuildFromTemplate = Menu.buildFromTemplate;
 
     Menu.buildFromTemplate = function (template: MenuItemConstructorOptions[]) {
-        if (isTrayMenu(template) && !template.some(item => item.id === "equicord")) {
+        if (isTrayMenu(template) && !template.some(item => item.id === "hymncord")) {
             const separatorIndex = template.findIndex(item => item.type === "separator");
             const insertIndex = separatorIndex !== -1 ? separatorIndex : template.length - 1;
             template.splice(insertIndex, 0, ...createVencordMenuItems());

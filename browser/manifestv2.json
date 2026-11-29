@@ -1,47 +1,62 @@
 {
     "manifest_version": 2,
-    "minimum_chrome_version": "91",
-    "name": "Equicord Web",
-    "description": "The other cutest Discord mod now in your browser",
-    "author": "Equicord",
-    "homepage_url": "https://github.com/Equicord/Equicord",
+    "name": "Hymncord",
+    "description": "A Discord mod with hundreds of plugins from Vencord, Equicord and Hymncord itself.",
+    "author": "engravable",
     "icons": {
+        "16": "icon16.png",
+        "48": "icon48.png",
         "128": "icon.png"
     },
     "permissions": [
         "webRequest",
         "webRequestBlocking",
-        "*://*.discord.com/*",
-        "https://raw.githubusercontent.com/*"
+        "*://*.discord.com/*"
     ],
     "content_scripts": [
         {
             "run_at": "document_start",
-            "matches": ["*://*.discord.com/*"],
-            "js": ["content.js"],
+            "matches": [
+                "*://*.discord.com/*"
+            ],
+            "js": [
+                "content.js"
+            ],
             "all_frames": true,
             "world": "ISOLATED"
         },
         {
             "run_at": "document_start",
-            "matches": ["*://*.discord.com/*"],
-            "js": ["dist/Equicord.js"],
+            "matches": [
+                "*://*.discord.com/*"
+            ],
+            "js": [
+                "dist/Hymncord.js"
+            ],
             "all_frames": true,
             "world": "MAIN"
         }
     ],
     "background": {
-        "scripts": ["background.js"]
+        "scripts": [
+            "background.js"
+        ]
     },
-    "web_accessible_resources": ["dist/Equicord.js", "dist/Equicord.css", "vendor/*"],
+    "web_accessible_resources": [
+        "dist/Hymncord.js",
+        "dist/Hymncord.css",
+        "vendor/*"
+    ],
     "browser_specific_settings": {
         "gecko": {
-            "id": "firefox@equicord.org",
+            "id": "hymncord@hymncord.invalid",
             "strict_min_version": "128.0",
             "data_collection_permissions": {
-                "required": ["none"],
-                "optional": ["authenticationInfo", "locationInfo"]
+                "required": [
+                    "none"
+                ]
             }
         }
-    }
+    },
+    "homepage_url": "https://github.com/hymncord/Hymncord"
 }

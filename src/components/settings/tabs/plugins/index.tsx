@@ -101,6 +101,7 @@ const enum SearchStatus {
     FAVORITES,
     ENABLED,
     DISABLED,
+    HYMNCORD,
     EQUICORD,
     VENCORD,
     NEW,
@@ -114,8 +115,8 @@ export const ExcludedReasons: Record<PluginTarget, string> = {
     vesktop: "Vesktop/Equibop apps",
     equibop: "Vesktop/Equibop apps",
     web: "Vesktop/Equibop apps & Discord web",
-    dev: "Developer version of Equicord",
-    browser: "Web Browser version of Equicord"
+    dev: "Developer version of Hymncord",
+    browser: "Web Browser version of Hymncord"
 };
 
 function ExcludedPluginsList({ search }: { search: string; }) {
@@ -215,6 +216,9 @@ export default function PluginSettings() {
             case SearchStatus.ENABLED:
                 if (!isPluginEnabled(plugin.name)) return false;
                 break;
+            case SearchStatus.HYMNCORD:
+                if (!PluginMeta[plugin.name].folderName.startsWith("src/hymncordplugins/")) return false;
+                break;
             case SearchStatus.EQUICORD:
                 if (!PluginMeta[plugin.name].folderName.startsWith("src/equicordplugins/")) return false;
                 break;
@@ -258,7 +262,10 @@ export default function PluginSettings() {
         }
         DataStore.set("Vencord_existingPlugins", existingTimestamps);
 
-        return lodash.isEqual(newPlugins, sortedPluginNames) ? null : new Set(newPlugins);
+        // On a fresh install, or after a big update adding lots of plugins at once, nearly everything
+        // looks "new". That's noise, not news, so only flag plugins as new when they're a small minority.
+        if (lodash.isEqual(newPlugins, sortedPluginNames) || newPlugins.length > sortedPluginNames.length / 2) return null;
+        return new Set(newPlugins);
     }));
 
     const handleRestartNeeded = useCallback((name: string, key: string) => changes.handleChange(`${name}:${key}`), [changes]);
@@ -278,7 +285,7 @@ export default function PluginSettings() {
 
             if (isRequired) {
                 const tooltipText = p.required || !depMap[p.name]
-                    ? "This plugin is required for Equicord to function."
+                    ? "This plugin is required for Hymncord to function."
                     : <PluginDependencyList deps={depMap[p.name]?.filter(d => settings.plugins[d].enabled)} />;
 
                 requiredPlugins.push(
@@ -420,6 +427,7 @@ export default function PluginSettings() {
                             { label: "Show Favorites", value: SearchStatus.FAVORITES },
                             { label: "Show Enabled", value: SearchStatus.ENABLED },
                             { label: "Show Disabled", value: SearchStatus.DISABLED },
+                            { label: "Show Hymncord", value: SearchStatus.HYMNCORD },
                             { label: "Show Equicord", value: SearchStatus.EQUICORD },
                             { label: "Show Vencord", value: SearchStatus.VENCORD },
                             { label: "Show New", value: SearchStatus.NEW },

@@ -7,7 +7,7 @@ node_modules
 
 *.exe
 vencord_installer
-equicord_installer
+hymncord_installer
 
 .idea
 .DS_Store
@@ -41,3 +41,9 @@ misc/bundle
 
 # intl scripts
 misc/scripts
+
+# Hymncord build output (rebuild with installer/build.sh)
+release/
+installer/bin/
+installer/payload/
+installer/*.syso

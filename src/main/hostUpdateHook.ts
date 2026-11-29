@@ -5,7 +5,7 @@
  */
 
 /**
- * re-applies the equicord patch to a freshly installed discord host
+ * re-applies the hymncord patch to a freshly installed discord host
  * version at the moment the native updater finishes writing it.
  *
  * hooks `discord_desktop_core.startup({ updater })` to capture the live
@@ -65,7 +65,7 @@ interface DiscordDesktopCore {
     __equicordStartupWrapped?: boolean;
 }
 
-const error = (...args: unknown[]) => console.error("[Equicord:HostUpdate]", ...args);
+const error = (...args: unknown[]) => console.error("[Hymncord:HostUpdate]", ...args);
 
 const hookedUpdaters = new WeakSet<DiscordHostUpdater>();
 let hooked = false;

@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { initWs } from "@plugins/devCompanion.dev/initWs";
 import { Logger } from "@utils/Logger";
 import * as Webpack from "@webpack";
 import { getBuildNumber, patches } from "@webpack/patcher";
@@ -138,9 +137,6 @@ async function runReporter() {
             }
         }
 
-        // if we are running the reporter with companion integration, send the list to vscode as soon as we can
-        if (IS_COMPANION_TEST)
-            initWs();
         ReporterLogger.log("Finished test");
     } catch (e) {
         ReporterLogger.log("A fatal error occurred:", e);
@@ -148,7 +144,7 @@ async function runReporter() {
 }
 
 // Imported in webpack for reporterData, wrap to avoid running reporter
-// Run after the Equicord object has been created.
-// We need to add extra properties to it, and it is only created after all of Equicord code has ran
+// Run after the Hymncord object has been created.
+// We need to add extra properties to it, and it is only created after all of Hymncord code has ran
 if (IS_REPORTER)
     setTimeout(runReporter, 0);

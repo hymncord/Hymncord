@@ -24,13 +24,44 @@ import { RendererSettings } from "./settings";
 import { patchTrayMenu } from "./trayMenu";
 import { IS_VANILLA } from "./utils/constants";
 
-console.log("[Equicord] Starting up...");
+console.log("[Hymncord] Starting up...");
 
 // Our injector file at app/index.js
 const injectorPath = require.main!.filename;
 
 // The original app.asar
-const asarPath = join(dirname(injectorPath), "..", "_app.asar");
+const asarPath = (IS_VESKTOP || IS_EQUIBOP)
+    ? join(dirname(injectorPath), "..", "_app.asar")
+    : resolveDiscordAsar(join(dirname(injectorPath), ".."));
+
+/**
+ * Self-heal after Discord updates in place (e.g. Linux package updates): the update drops a fresh
+ * `app.asar` file next to our `app/` folder while `_app.asar` is now stale. Electron still boots
+ * through `app/`, so we get to decide: move the fresh asar into place, or just load it directly
+ * when we lack write access (system install dirs).
+ */
+function resolveDiscordAsar(resources: string) {
+    const original = join(resources, "_app.asar");
+    const fresh = join(resources, "app.asar");
+    try {
+        // original-fs: Electron's patched fs treats .asar archives as directories
+        const fs: typeof import("fs") = require("original-fs");
+        if (!fs.existsSync(fresh) || !fs.statSync(fresh).isFile()) return original;
+
+        try {
+            fs.rmSync(original, { force: true });
+            fs.renameSync(fresh, original);
+            console.log("[Hymncord] Discord was updated, re-applied injection");
+            return original;
+        } catch {
+            console.log("[Hymncord] Discord was updated, loading the new app.asar directly (no write access)");
+            return fresh;
+        }
+    } catch (err) {
+        console.error("[Hymncord] Failed to check for an updated app.asar", err);
+        return original;
+    }
+}
 
 const discordPkg = require(join(asarPath, "package.json"));
 require.main!.filename = join(asarPath, discordPkg.main);
@@ -52,7 +83,7 @@ if (!IS_VANILLA) {
         try {
             require("./hostUpdateHook").installHostUpdateHook();
         } catch (err) {
-            console.error("[Equicord] Failed to install host update hook", err);
+            console.error("[Hymncord] Failed to install host update hook", err);
         }
     }
 
@@ -153,15 +184,15 @@ if (!IS_VANILLA) {
         s.set("DANGEROUS_ENABLE_DEVTOOLS_ONLY_ENABLE_IF_YOU_KNOW_WHAT_YOURE_DOING", true);
     });
 
-    process.env.DATA_DIR = join(app.getPath("userData"), "..", "Equicord");
+    process.env.DATA_DIR = join(app.getPath("userData"), "..", "Hymncord");
     if (settings.plugins?.NoTrack?.disableStackDumping !== false) process.env.ELECTRON_ENABLE_STACK_DUMPING = "true";
 
     if (settings.disableBackgroundOptimization !== false) {
         app.commandLine.appendSwitch("disable-backgrounding-occluded-windows");
     }
 } else {
-    console.log("[Equicord] Running in vanilla mode. Not loading Equicord");
+    console.log("[Hymncord] Running in vanilla mode. Not loading Hymncord");
 }
 
-console.log("[Equicord] Loading original Discord app.asar");
+console.log("[Hymncord] Loading original Discord app.asar");
 require(require.main!.filename);

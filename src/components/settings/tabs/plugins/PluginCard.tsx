@@ -14,9 +14,8 @@ import { Logger } from "@utils/Logger";
 import { Plugin } from "@utils/types";
 import { React, showToast } from "@webpack/common";
 
-import { PluginMeta } from "~plugins";
-
 import { openPluginModal } from "./PluginModal";
+import { getPluginSource } from "./pluginSource";
 
 const logger = new Logger("PluginCard");
 const cl = classNameFactory("vc-plugins-");
@@ -31,11 +30,6 @@ interface PluginCardProps extends React.HTMLProps<HTMLDivElement> {
 
 export function PluginCard({ plugin, disabled, onRestartNeeded, onMouseEnter, onMouseLeave, isNew }: PluginCardProps) {
     const settings = Settings.plugins[plugin.name];
-    const pluginMeta = PluginMeta[plugin.name];
-    const isEquicordPlugin = pluginMeta.folderName.startsWith("src/equicordplugins/") ?? false;
-    const isVencordPlugin = pluginMeta.folderName.startsWith("src/plugins/") ?? false;
-    const isUserPlugin = pluginMeta?.userPlugin ?? false;
-    const isModifiedPlugin = plugin.isModified ?? false;
 
     const isEnabled = () => isPluginEnabled(plugin.name);
 
@@ -91,44 +85,16 @@ export function PluginCard({ plugin, disabled, onRestartNeeded, onMouseEnter, on
         settings.enabled = !wasEnabled;
     }
 
-    const pluginInfo = [
-        {
-            condition: isModifiedPlugin,
-            src: "https://equicord.org/assets/icons/equicord/modified.png",
-            alt: "Modified",
-            title: "Modified Vencord Plugin"
-        },
-        {
-            condition: isEquicordPlugin,
-            src: "https://equicord.org/assets/favicon.png",
-            alt: "Equicord",
-            title: "Equicord Plugin"
-        },
-        {
-            condition: isVencordPlugin,
-            src: "https://equicord.org/assets/icons/vencord/icon-light.png",
-            alt: "Vencord",
-            title: "Vencord Plugin"
-        },
-        {
-            condition: isUserPlugin,
-            src: "https://equicord.org/assets/icons/misc/userplugin.png",
-            alt: "User",
-            title: "User Plugin"
-        }
-    ];
-
-    const pluginDetails = pluginInfo.find(p => p.condition);
-
-    const sourceBadge = pluginDetails ? (
+    const source = getPluginSource(plugin);
+    const sourceBadge = (
         <img
-            src={pluginDetails.src}
-            alt={pluginDetails.alt}
+            src={source.badge}
+            alt={source.label}
             className={cl("source")}
         />
-    ) : null;
+    );
 
-    const tooltip = pluginDetails?.title || "Unknown Plugin";
+    const tooltip = source.label;
 
     return (
         <AddonCard

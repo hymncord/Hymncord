@@ -1,11 +1,11 @@
-# Equicord Types
+# Hymncord Types
 
-Typings for Equicord's api, published to npm
+Typings for Hymncord's api, published to npm
 
 ```sh
-npm i @equicord/types
+npm i @hymncord/types
 
-yarn add @equicord/types
+yarn add @hymncord/types
 
-pnpm add @equicord/types
+pnpm add @hymncord/types
 ```

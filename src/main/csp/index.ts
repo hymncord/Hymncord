@@ -76,7 +76,6 @@ export const CspPolicies: PolicyMap = {
     "*.tenor.com": ImageAndMediaSrc,
     "*.tenor.co": ImageAndMediaSrc,
     "*.giphy.com": ImageAndMediaSrc,
-
     "equicord.org": ImageSrc,
     "*.equicord.org": ImageSrc,
 
@@ -87,6 +86,7 @@ export const CspPolicies: PolicyMap = {
     "static.klipy.com": ImageAndMediaSrc,
     "avatars.githubusercontent.com": ImageSrc,
     "api.spotify.com": ConnectSrc,
+    "lrclib.net": ConnectSrc, // synced lyrics for Hymncord's LyricsStatus
     "*.scdn.co": ImageAndMediaSrc,
     "*.sndcdn.com": ImageAndMediaSrc,
     "*.mzstatic.com": ImageSrc,
@@ -166,7 +166,7 @@ const patchCsp = (headers: PolicyMap) => {
         pushDirective("script-src", "'unsafe-inline'", "'unsafe-eval'");
 
         for (const directive of ["style-src", "connect-src", "img-src", "font-src", "media-src", "worker-src"]) {
-            pushDirective(directive, "blob:", "data:", "vencord:", "vesktop:", "equicord:", "equibop:");
+            pushDirective(directive, "blob:", "data:", "vencord:", "vesktop:", "hymncord:", "equibop:");
         }
 
         for (const [host, directives] of Object.entries(NativeSettings.store.customCspRules)) {

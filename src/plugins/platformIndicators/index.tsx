@@ -69,7 +69,7 @@ const PlatformIcon = ({ platform, status, small }) => {
     const { ConsoleIcon } = settings.store;
     if (platform === "embedded") {
         switch (ConsoleIcon) {
-            case "equicord":
+            case "hymncord":
                 Icon = Icons.embedded;
                 break;
             case "suncord":
@@ -181,8 +181,8 @@ const settings = definePluginSettings({
         restartNeeded: true,
         options: [
             {
-                label: "Equicord",
-                value: "equicord",
+                label: "Hymncord",
+                value: "hymncord",
                 default: true
             },
             {

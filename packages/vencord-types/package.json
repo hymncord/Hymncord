@@ -1,16 +1,11 @@
 {
-    "name": "@equicord/types",
+    "name": "@hymncord/types",
     "version": "1.15.18",
     "private": false,
     "description": "",
     "keywords": [],
     "license": "GPL-3.0-or-later",
-    "author": "Equicord & Vencord Contributors",
-    "repository": {
-        "type": "git",
-        "url": "git+https://github.com/Equicord/Equicord.git",
-        "directory": "packages/vencord-types"
-    },
+    "author": "Hymncord & Vencord Contributors",
     "types": "index.d.ts",
     "scripts": {
         "prepublishOnly": "tsx ./prepare.ts",
@@ -18,7 +13,7 @@
     },
     "dependencies": {
         "@types/node": "catalog:",
-        "@vencord/discord-types": "workspace:@equicord/discord-types@^",
+        "@vencord/discord-types": "workspace:@hymncord/discord-types@^",
         "lodash": "catalog:",
         "moment": "catalog:",
         "ts-pattern": "catalog:",

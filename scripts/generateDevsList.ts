@@ -25,7 +25,7 @@ interface Dev {
 }
 
 const devs = {} as Record<string, Dev>;
-const equicordDevs = {} as Record<string, Dev>;
+const hymncordDevs = {} as Record<string, Dev>;
 
 function getName(node: NamedDeclaration) {
     return node.name && isIdentifier(node.name) ? node.name.text : undefined;
@@ -72,7 +72,7 @@ function parseDevs() {
     throw new Error("Could not find Devs constant");
 }
 
-function parseEquicordDevs() {
+function parseHymncordDevs() {
     const file = createSourceFile("constants.ts", readFileSync("src/utils/constants.ts", "utf8"), ScriptTarget.Latest);
 
     for (const child of file.getChildAt(0).getChildren()) {
@@ -91,7 +91,7 @@ function parseEquicordDevs() {
 
             if (!isObjectLiteralExpression(value)) throw new Error(`Failed to parse EquicordDevs: ${name} is not an object literal`);
 
-            equicordDevs[name] = {
+            hymncordDevs[name] = {
                 name: (getObjectProp(value, "name") as StringLiteral).text,
                 id: (getObjectProp(value, "id") as BigIntLiteral).text.slice(0, -1)
             };
@@ -105,11 +105,11 @@ function parseEquicordDevs() {
 
 (async () => {
     parseDevs();
-    parseEquicordDevs();
+    parseHymncordDevs();
 
     const allDevs = {
         vencord: devs,
-        equicord: equicordDevs,
+        hymncord: hymncordDevs,
     };
 
     const data = JSON.stringify(allDevs, null, 2);

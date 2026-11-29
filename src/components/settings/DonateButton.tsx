@@ -18,17 +18,13 @@
 
 import { Button, ButtonProps } from "@components/Button";
 import { Heart } from "@components/Heart";
-import { OpenExternalIcon } from "@components/Icons";
-import { openInviteModal } from "@utils/discord";
-import { showToast } from "@webpack/common";
 
 export function DonateButton({
-    equicord = false,
     className,
     variant = "none",
     ...props
-}: Partial<ButtonProps> & { equicord?: boolean; }) {
-    const link = equicord ? "https://github.com/sponsors/thororen1234" : "https://github.com/sponsors/Vendicated";
+}: Partial<ButtonProps>) {
+    const link = "https://github.com/sponsors/Vendicated";
     return (
         <Button
             size="medium"
@@ -40,51 +36,6 @@ export function DonateButton({
         >
             <Heart />
             Donate
-        </Button>
-    );
-}
-
-export function InviteButton({
-    className,
-    variant = "none",
-    ...props
-}: Partial<ButtonProps>) {
-    return (
-        <Button
-            size="medium"
-            type="button"
-            variant={variant}
-            {...props}
-            onClick={async e => {
-                e.preventDefault();
-                openInviteModal("wKgT9j2xfN").catch(() =>
-                    showToast({ text: "Invalid or expired invite" }),
-                );
-            }}
-            className={className || "vc-donate-button"}
-        >
-            Invite
-            <OpenExternalIcon className="vc-invite-link" />
-        </Button>
-    );
-}
-
-export function TranslateButton({
-    className,
-    variant = "none",
-    ...props
-}: Partial<ButtonProps>) {
-    const link = "https://weblate.equicord.org/projects/equicord/";
-    return (
-        <Button
-            size="medium"
-            type="button"
-            variant={variant}
-            {...props}
-            onClick={() => VencordNative.native.openExternal(link)}
-            className={className || "vc-translate-button"}
-        >
-            Translate Here
         </Button>
     );
 }

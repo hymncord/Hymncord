@@ -19,20 +19,11 @@ chrome.webRequest.onHeadersReceived.addListener(
         if (!responseHeaders) return;
 
         if (type === "main_frame" && url.includes("discord.com")) {
-            // In main frame requests, the CSP needs to be removed to enable fetching of custom css
-            // as desired by the user
+            // In main frame requests, the CSP needs to be removed so Hymncord can fetch lyrics from lrclib.net
             removeFirst(responseHeaders, h => h.name.toLowerCase() === "content-security-policy");
-        } else if (type === "stylesheet" && url.startsWith("https://raw.githubusercontent.com/")) {
-            // Most users will load css from GitHub, but GitHub doesn't set the correct content type,
-            // so we fix it here
-            removeFirst(responseHeaders, h => h.name.toLowerCase() === "content-type");
-            responseHeaders.push({
-                name: "Content-Type",
-                value: "text/css"
-            });
         }
         return { responseHeaders };
     },
-    { urls: ["https://raw.githubusercontent.com/*", "*://*.discord.com/*"], types: ["main_frame", "stylesheet"] },
+    { urls: ["*://*.discord.com/*"], types: ["main_frame"] },
     ["blocking", "responseHeaders"]
 );

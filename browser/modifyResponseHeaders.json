@@ -15,25 +15,11 @@
             ]
         },
         "condition": {
-            "resourceTypes": ["main_frame", "sub_frame"],
+            "resourceTypes": [
+                "main_frame",
+                "sub_frame"
+            ],
             "urlFilter": "||discord.com^"
-        }
-    },
-    {
-        "id": 2,
-        "action": {
-            "type": "modifyHeaders",
-            "responseHeaders": [
-                {
-                    "header": "content-type",
-                    "operation": "set",
-                    "value": "text/css"
-                }
-            ]
-        },
-        "condition": {
-            "resourceTypes": ["stylesheet"],
-            "urlFilter": "||raw.githubusercontent.com^"
         }
     }
 ]
