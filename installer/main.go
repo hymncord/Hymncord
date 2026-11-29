@@ -3,7 +3,7 @@
 //
 // Patches Discord the same way Vencord does:
 //   resources/app.asar  -> resources/_app.asar   (original Discord, untouched)
-//   resources/app/       (new folder: index.js requires our patcher.js)
+//   resources/app/       (new folder: index.js requires our hymncord.asar)
 // Electron prefers the app/ folder over app.asar, so Discord boots through Hymncord.
 // After Discord updates, Hymncord's patcher and the background watcher (watch.go) re-apply it.
 
@@ -100,14 +100,14 @@ func install(interactive bool) error {
 
 	migrateFromLyricord()
 
-	dist := distDir()
-	fmt.Printf("\n  Copying %s to %s\n", appName, dist)
-	if err := writePayload(dist); err != nil {
+	// close Discord first: Windows won't let us replace hymncord.asar while Discord has it open
+	closeDiscord()
+
+	fmt.Printf("\n  Copying %s to %s\n", appName, dataRoot())
+	if err := writePayload(); err != nil {
 		return fmt.Errorf("could not copy files: %w", err)
 	}
-	patcher := filepath.Join(dist, "patcher.js")
-
-	closeDiscord()
+	patcher := asarPath()
 
 	for _, in := range installs {
 		fmt.Printf("  Patching %s (%s)\n", in.Name, in.Resources)
@@ -115,7 +115,7 @@ func install(interactive bool) error {
 			return fmt.Errorf("patching %s failed: %w", in.Name, err)
 		}
 		if in.Flatpak != "" {
-			allowFlatpak(in.Flatpak, dist)
+			allowFlatpak(in.Flatpak, patcher)
 		}
 	}
 
@@ -144,9 +144,10 @@ func uninstall(interactive bool) error {
 			return fmt.Errorf("restoring %s failed: %w", in.Name, err)
 		}
 	}
-	dist := distDir()
-	if err := os.RemoveAll(dist); err != nil {
-		fmt.Printf("  (could not delete %s: %v)\n", dist, err)
+	for _, f := range []string{asarPath(), filepath.Join(dataRoot(), "LICENSE.txt"), legacyDistDir()} {
+		if err := os.RemoveAll(f); err != nil {
+			fmt.Printf("  (could not delete %s: %v)\n", f, err)
+		}
 	}
 	fmt.Println("\n  ✓ Hymncord removed (including the background re-injector). Your settings folder was kept.")
 	return nil
@@ -225,39 +226,58 @@ func unpatch(resources string) error {
 	return os.Rename(origAsar, filepath.Join(resources, "app.asar"))
 }
 
-func writePayload(dist string) error {
-	_ = os.RemoveAll(dist)
-	err := fs.WalkDir(payload, "payload", func(p string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		target := filepath.Join(dist, strings.TrimPrefix(p, "payload"))
-		if d.IsDir() {
-			return os.MkdirAll(target, 0o755)
-		}
-		data, err := payload.ReadFile(p)
-		if err != nil {
-			return err
-		}
-		return os.WriteFile(target, data, 0o644)
-	})
+// writePayload installs the embedded files (hymncord.asar, LICENSE.txt) into the data folder.
+// Each file is written to a temp file first and then swapped in, so an interrupted install
+// never leaves a half-written hymncord.asar behind.
+func writePayload() error {
+	root := dataRoot()
+	if err := os.MkdirAll(root, 0o755); err != nil {
+		return err
+	}
+	entries, err := payload.ReadDir("payload")
 	if err != nil {
 		return err
 	}
-	chownToRealUser(filepath.Dir(dist))
+	for _, e := range entries {
+		if e.IsDir() {
+			continue
+		}
+		data, err := payload.ReadFile("payload/" + e.Name())
+		if err != nil {
+			return err
+		}
+		target := filepath.Join(root, e.Name())
+		tmp := target + ".new"
+		if err := os.WriteFile(tmp, data, 0o644); err != nil {
+			return err
+		}
+		if err := os.Rename(tmp, target); err != nil {
+			_ = os.Remove(tmp)
+			return err
+		}
+	}
+	// earlier Hymncord versions installed loose files into dist/
+	_ = os.RemoveAll(legacyDistDir())
+	chownToRealUser(root)
 	return nil
 }
 
 // ---------- locating things ----------
 
-// distDir is where Hymncord's JS lives. It sits next to the settings folder
-// Hymncord itself uses (<Discord userData>/../Hymncord).
-func distDir() string {
+// dataRoot is Hymncord's folder, the same one Hymncord keeps its settings in
+// (<Discord userData>/../Hymncord).
+func dataRoot() string {
 	if runtime.GOOS == "windows" {
-		return filepath.Join(os.Getenv("APPDATA"), appName, "dist")
+		return filepath.Join(os.Getenv("APPDATA"), appName)
 	}
-	return filepath.Join(realHome(), ".config", appName, "dist")
+	return filepath.Join(realHome(), ".config", appName)
 }
+
+// asarPath is the packaged Hymncord that Discord loads. The built-in updater replaces this file.
+func asarPath() string { return filepath.Join(dataRoot(), "hymncord.asar") }
+
+// legacyDistDir is where older Hymncord versions put loose files.
+func legacyDistDir() string { return filepath.Join(dataRoot(), "dist") }
 
 func findDiscord() []discordInstall {
 	var out []discordInstall

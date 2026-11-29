@@ -8,14 +8,12 @@ OUT="$ROOT/release"
 # The GitHub repo Hymncord identifies itself with (owner/name). Override with HYMNCORD_REMOTE=...
 export HYMNCORD_REMOTE="${HYMNCORD_REMOTE:-hymncord/Hymncord}"
 
-echo "==> Building Hymncord (universal, updater disabled)"
-(cd "$ROOT" && rm -rf dist && node --require=./scripts/suppressExperimentalWarnings.js scripts/build/build.mjs --standalone --disable-updater)
+echo "==> Building Hymncord (universal, updates from GitHub releases)"
+(cd "$ROOT" && rm -rf dist && node --require=./scripts/suppressExperimentalWarnings.js scripts/build/build.mjs --standalone)
 
 echo "==> Staging payload"
 rm -rf payload && mkdir payload
-for f in patcher.js preload.js renderer.js renderer.css package.json patcher.js.LEGAL.txt renderer.js.LEGAL.txt; do
-    if [ -f "$ROOT/dist/desktop/$f" ]; then cp "$ROOT/dist/desktop/$f" payload/; fi
-done
+(cd "$ROOT" && node installer/pack-asar.mjs dist/desktop installer/payload/hymncord.asar)
 cp "$ROOT/LICENSE" payload/LICENSE.txt
 
 # Optional: embed the logo as the .exe icon. Needs go-winres
@@ -42,5 +40,8 @@ echo "==> Browser extension (Discord web)"
 (cd "$ROOT" && node --require=./scripts/suppressExperimentalWarnings.js scripts/build/buildWeb.mjs >/dev/null)
 cp "$ROOT/dist/extension-chrome.zip" "$OUT/Hymncord-Chrome.zip"
 cp "$ROOT/dist/extension-firefox.zip" "$OUT/Hymncord-Firefox.zip"
+
+# the desktop build on its own, under the name the built-in updater looks for in releases
+cp payload/hymncord.asar "$OUT/desktop.asar"
 
 ls -lh "$OUT"

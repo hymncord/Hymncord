@@ -5,12 +5,13 @@
  */
 
 import { definePluginSettings } from "@api/Settings";
-import { BackupRestoreIcon, CloudIcon, MainSettingsIcon, PaintbrushIcon, PluginsIcon } from "@components/Icons";
+import { BackupRestoreIcon, CloudIcon, MainSettingsIcon, PaintbrushIcon, PluginsIcon, UpdaterIcon } from "@components/Icons";
 import {
     BackupAndRestoreTab,
     CloudTab,
     PluginsTab,
     ThemesTab,
+    UpdaterTab,
     VencordTab,
 } from "@components/settings";
 import { gitHashShort } from "@shared/vencordUserAgent";
@@ -199,6 +200,13 @@ export default definePlugin({
                 title: "Themes",
                 Component: ThemesTab,
                 Icon: PaintbrushIcon
+            }),
+            !IS_UPDATER_DISABLED && UpdaterTab && buildEntry({
+                key: "equicord_updater",
+                title: "Updater",
+                panelTitle: "Hymncord Updater",
+                Component: UpdaterTab,
+                Icon: UpdaterIcon
             }),
             buildEntry({
                 key: "equicord_cloud",

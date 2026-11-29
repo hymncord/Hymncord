@@ -40,8 +40,22 @@ async function githubGet<T = any>(endpoint: string) {
     });
 }
 
+/*
+ * Hymncord: updates come from GitHub *releases*, not the newest commit. A release is only
+ * published together with the build of its exact commit (installer/release.sh), so comparing
+ * against the latest release's commit means we never offer an update that doesn't exist yet.
+ */
+interface Release {
+    target_commitish: string;
+    assets: { name: string; browser_download_url: string; }[];
+}
+
+const latestRelease = () => githubGet<Release>("/releases/latest");
+
 async function listUpdates() {
-    const data = await githubGet(`/compare/${gitHash}...HEAD`);
+    const release = await latestRelease();
+    if (release.target_commitish === gitHash) return [];
+    const data = await githubGet(`/compare/${gitHash}...${release.target_commitish}`);
 
     return data.commits.map((c: any) => ({
         hash: c.sha,
@@ -51,12 +65,14 @@ async function listUpdates() {
 }
 
 async function fetchUpdate() {
-    const { ahead_by } = await githubGet(`/compare/${gitHash}...HEAD`);
-    if (!ahead_by)
-        return false;
+    const release = await latestRelease();
+    if (release.target_commitish === gitHash) return false;
+    // only move forward: a local build newer than the release shouldn't be "updated" back
+    const { ahead_by } = await githubGet(`/compare/${gitHash}...${release.target_commitish}`);
+    if (!ahead_by) return false;
 
-    const data = await githubGet("/releases/latest");
-    const asset = data.assets.find(a => a.name === ASAR_FILE);
+    const asset = release.assets.find(a => a.name === ASAR_FILE);
+    if (!asset) return false; // release without a desktop build: nothing to install
     PendingUpdate = asset.browser_download_url;
 
     return true;

@@ -27,8 +27,6 @@ const (
 
 var asarSizes = map[string]int64{}
 
-func dataRoot() string { return filepath.Dir(distDir()) }
-
 func runWatcher() {
 	logPath := filepath.Join(dataRoot(), "watcher.log")
 	if st, err := os.Stat(logPath); err == nil && st.Size() > maxLogSize {
@@ -47,7 +45,7 @@ func runWatcher() {
 
 	failed := map[string]string{} // resources dir -> last error, so we don't spam the log
 	for {
-		patcher := filepath.Join(distDir(), "patcher.js")
+		patcher := asarPath()
 		if !exists(patcher) {
 			log.Println("Hymncord files are gone (uninstalled?), exiting")
 			return
@@ -76,7 +74,13 @@ func needsPatch(resources, patcher string) bool {
 		return false // nothing we can patch
 	}
 	idx, err := os.ReadFile(filepath.Join(resources, "app", "index.js"))
-	return err != nil || !strings.Contains(string(idx), jsString(patcher))
+	if err != nil {
+		return true
+	}
+	// match both require("…/hymncord.asar") (installer) and require("…/hymncord.asar/patcher.js")
+	// (written by Hymncord's own update hook): compare without the closing quote
+	q := jsString(patcher)
+	return !strings.Contains(string(idx), q[:len(q)-1])
 }
 
 func checkInstall(in discordInstall, patcher string) error {
@@ -104,7 +108,7 @@ func checkInstall(in discordInstall, patcher string) error {
 	if err == nil {
 		log.Printf("re-injected %s (%s)", in.Name, in.Resources)
 		if in.Flatpak != "" {
-			allowFlatpak(in.Flatpak, distDir())
+			allowFlatpak(in.Flatpak, patcher)
 		}
 	}
 	if len(fresh) > 0 {
