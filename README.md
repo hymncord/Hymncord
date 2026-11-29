@@ -1,37 +1,77 @@
-# <img src="./branding/logo.svg" width="40" align="left" alt="Hymncord"> Hymncord
+<div align="center">
 
-A Discord mod with hundreds of plugins: everything from [Vencord](https://github.com/Vendicated/Vencord) and [Equicord](https://github.com/Equicord/Equicord), plus Hymncord's own (LyricsStatus, Reminders, DndTimer, QuietHours, TakeABreak, Pomodoro and Calc).
+<img src="./branding/logo.svg" width="96" alt="">
+
+# Hymncord
+
+**A Discord mod with hundreds of plugins.**
+Turn on the ones you want, theme the app your way, and keep it all working through Discord updates.
+
+[Download](https://github.com/hymncord/Hymncord/releases) · [Report a problem](https://github.com/hymncord/Hymncord/issues)
+
+</div>
+
+## What you get
+
+- **Hundreds of plugins.** Everything from Vencord and Equicord in one place, plus plugins made just for Hymncord. Each plugin shows where it comes from, so you always know who made it.
+- **Themes.** Use themes from the online gallery or your own files, or tweak anything with QuickCSS.
+- **Your settings, kept safe.** Sync them across devices with Cloud, or save a backup file.
+- **Survives Discord updates.** Hymncord re-applies itself automatically when Discord updates, no reinstall needed.
+- **Desktop and browser.** Works in the Discord app on Windows and Linux, and in Chrome, Edge, Brave, Opera and Firefox.
 
 ## Install
 
-Grab the installer for your system from `release/` (or build it, see below) and run it:
+Download the file for your system from the [Releases page](https://github.com/hymncord/Hymncord/releases).
 
-- **Windows:** `Hymncord-Installer.exe` (SmartScreen may warn because it's unsigned: *More info → Run anyway*)
-- **Linux:** `chmod +x Hymncord-Installer-linux && ./Hymncord-Installer-linux`
-  (use `sudo` if Discord is installed system-wide, e.g. from the `.deb`)
+### Windows
 
-Then open Discord, go to *Settings → Hymncord → Plugins* and turn on what you like.
+1. Download `Hymncord-Installer.exe` and run it.
+2. If Windows SmartScreen warns you, click **More info → Run anyway**. The installer isn't code-signed yet.
+3. Choose **Install**. Discord closes, gets patched, and is ready to start again.
 
-The installer also sets up a tiny background helper that re-injects Hymncord automatically
-after Discord updates itself. Uninstalling (run the installer again → *Uninstall*) removes everything.
-
-### Discord in the browser
-
-- **Chrome / Edge / Brave / Opera:** unzip `Hymncord-Chrome.zip`, open `chrome://extensions`,
-  turn on *Developer mode*, click *Load unpacked* and pick the unzipped folder.
-- **Firefox:** open `about:debugging#/runtime/this-firefox` → *Load Temporary Add-on…* → pick `Hymncord-Firefox.zip`.
-  Firefox removes temporary add-ons when it closes; a permanent install needs the zip signed by Mozilla
-  (free, via an unlisted upload on addons.mozilla.org).
-
-## Build
-
-Requires Node.js 22+, pnpm, Go 1.22+ and `rsvg-convert`.
+### Linux
 
 ```sh
-pnpm install --frozen-lockfile
-bash installer/build.sh   # builds the mod and both installers into release/
+chmod +x Hymncord-Installer-linux
+./Hymncord-Installer-linux
 ```
+
+If Discord is installed system-wide (for example from the `.deb`), run it with `sudo`. Flatpak installs are supported; Snap is not.
+
+### Browser
+
+- **Chrome, Edge, Brave, Opera:** unzip `Hymncord-Chrome.zip`, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick the unzipped folder.
+- **Firefox:** open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and pick `Hymncord-Firefox.zip`. Firefox forgets temporary add-ons when it closes.
+
+### After installing
+
+Open Discord and go to **Settings → Hymncord**. From there you can browse plugins, pick a theme and set up sync.
+
+## Uninstall
+
+Run the installer again and choose **Uninstall**. Discord is put back exactly as it was. Your Hymncord settings folder is kept in case you come back; delete it by hand if you want a clean slate.
+
+For the browser, remove the extension from your browser's extensions page.
+
+## Build from source
+
+You'll need Node.js 22+, pnpm, Go 1.22+ and `rsvg-convert` (from librsvg).
+
+```sh
+git clone https://github.com/hymncord/Hymncord
+cd Hymncord
+pnpm install --frozen-lockfile
+bash installer/build.sh
+```
+
+The installers and browser extensions end up in `release/`.
+
+## Credits
+
+Hymncord is built on [Vencord](https://github.com/Vendicated/Vencord) and [Equicord](https://github.com/Equicord/Equicord). Their plugins keep their original authors, and huge thanks to everyone who made them.
+
+Hymncord isn't affiliated with Discord. Client mods are against Discord's Terms of Service; use them at your own risk.
 
 ## License
 
-GPL-3.0-or-later, see [LICENSE](LICENSE).
+[GPL-3.0-or-later](LICENSE)
