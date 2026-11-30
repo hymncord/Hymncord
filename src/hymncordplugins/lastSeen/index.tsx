@@ -120,7 +120,6 @@ export default definePlugin({
     name: "LastSeen",
     description: "Shows when someone was last online on their profile, like \"Last seen 3 hours ago\"",
     authors: [HYMNCORD_AUTHOR],
-    enabledByDefault: true,
     dependencies: ["ProfileSectionsAPI"],
     tags: ["Friends", "Utility"],
     settings,

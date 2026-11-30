@@ -121,7 +121,6 @@ export default definePlugin({
     name: "Calc",
     description: "A calculator in chat: /calc (12.5*4)^2 + sqrt(16)",
     authors: [HYMNCORD_AUTHOR],
-    enabledByDefault: true,
     dependencies: ["CommandsAPI"],
     tags: ["Utility", "Commands"],
 

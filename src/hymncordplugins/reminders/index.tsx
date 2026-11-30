@@ -127,7 +127,6 @@ export default definePlugin({
     name: "Reminders",
     description: "Get reminded about a message later (right-click it) or anything else with /remindme",
     authors: [HYMNCORD_AUTHOR],
-    enabledByDefault: true,
     dependencies: ["CommandsAPI"],
     tags: ["Utility", "Chat"],
 

@@ -241,7 +241,6 @@ export default definePlugin({
     description: "Sets your custom status to the current Spotify lyric (lrclib.net)",
     authors: [HYMNCORD_AUTHOR],
     dependencies: ["UserSettingsAPI"],
-    enabledByDefault: true,
 
     settings,
 

@@ -147,7 +147,6 @@ export default definePlugin({
     name: "ShrinkUploads",
     description: "Automatically shrinks images that are over your upload limit (10 MB without Nitro) so they can still be sent",
     authors: [HYMNCORD_AUTHOR],
-    enabledByDefault: true,
     tags: ["Media", "Chat", "Utility"],
     settings,
 

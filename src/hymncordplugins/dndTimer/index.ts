@@ -60,7 +60,6 @@ export default definePlugin({
     name: "DndTimer",
     description: "Go Do Not Disturb for a while with /dnd, then automatically switch back to your old status",
     authors: [HYMNCORD_AUTHOR],
-    enabledByDefault: true,
     dependencies: ["CommandsAPI", "UserSettingsAPI"],
     tags: ["Utility", "Notifications"],
 
