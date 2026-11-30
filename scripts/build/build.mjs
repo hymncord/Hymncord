@@ -24,7 +24,7 @@ import { readdir, writeFile } from "fs/promises";
 import { dirname, join, resolve } from "path";
 import { fileURLToPath } from "url";
 
-import { BUILD_TIMESTAMP, buildOrWatchAll, commonOpts, commonRendererPlugins, exists, getMonacoEditorCdnUrl, globPlugins, IS_ANTI_CRASH_TEST, IS_COMPANION_TEST, IS_DEV, IS_REPORTER, IS_STANDALONE, IS_UPDATER_DISABLED, resolvePluginName, stringifyValues, VERSION, watch } from "./common.mjs";
+import { BUILD_TIMESTAMP, buildOrWatchAll, commonOpts, commonRendererPlugins, exists, getMonacoEditorCdnUrl, globPlugins, IS_ANTI_CRASH_TEST, IS_COMPANION_TEST, IS_DEV, IS_REPORTER, IS_STANDALONE, IS_UPDATER_DISABLED, resolvePluginName, STATS_API_URL, stringifyValues, VERSION, watch } from "./common.mjs";
 
 const defines = stringifyValues({
     IS_STANDALONE,
@@ -38,6 +38,7 @@ const defines = stringifyValues({
     IS_USERSCRIPT: false,
     VERSION,
     BUILD_TIMESTAMP,
+    HYMNCORD_STATS_URL: STATS_API_URL,
     DESKTOP_MONACO_EDITOR_URL: await getMonacoEditorCdnUrl(),
 });
 
@@ -174,11 +175,11 @@ const buildConfigs = ([
         }
     },
 
-    // Vencord Desktop main & renderer & preload
+    // Hymndesktop (and other Equibop based apps) main & renderer & preload
     {
         ...nodeCommonOpts,
         entryPoints: [join(dirname(fileURLToPath(import.meta.url)), "../../src/main/index.ts")],
-        outfile: "dist/equibop/main.js",
+        outfile: "dist/hymndesktop/main.js",
         footer: { js: "//# sourceURL=file:///VencordDesktopMain\n" + sourceMapFooter("main") },
         sourcemap,
         plugins: [
@@ -195,7 +196,7 @@ const buildConfigs = ([
     {
         ...commonOpts,
         entryPoints: [join(dirname(fileURLToPath(import.meta.url)), "../../src/Vencord.ts")],
-        outfile: "dist/equibop/renderer.js",
+        outfile: "dist/hymndesktop/renderer.js",
         format: "iife",
         target: ["esnext"],
         footer: { js: "//# sourceURL=file:///VencordDesktopRenderer\n" + sourceMapFooter("renderer") },
@@ -215,7 +216,7 @@ const buildConfigs = ([
     {
         ...nodeCommonOpts,
         entryPoints: [join(dirname(fileURLToPath(import.meta.url)), "../../src/preload.ts")],
-        outfile: "dist/equibop/preload.js",
+        outfile: "dist/hymndesktop/preload.js",
         footer: { js: "//# sourceURL=file:///VencordPreload\n" + sourceMapFooter("preload") },
         sourcemap,
         define: {
@@ -223,6 +224,63 @@ const buildConfigs = ([
             IS_DISCORD_DESKTOP: "false",
             IS_VESKTOP: "false",
             IS_EQUIBOP: "true"
+        }
+    },
+
+    // Vesktop main & renderer & preload. Vesktop loads these four file names from the folder picked under
+    // Vesktop Settings > Developer Options > Vencord Location. It can't self update a plain folder, so the
+    // built-in updater is off; people update by downloading Hymncord-Vesktop.zip again.
+    {
+        ...nodeCommonOpts,
+        entryPoints: [join(dirname(fileURLToPath(import.meta.url)), "../../src/main/index.ts")],
+        outfile: "dist/vesktop/vencordDesktopMain.js",
+        footer: { js: "//# sourceURL=file:///VencordVesktopMain\n" + sourceMapFooter("vencordDesktopMain") },
+        sourcemap,
+        plugins: [
+            ...nodeCommonOpts.plugins,
+            globNativesPlugin
+        ],
+        define: {
+            ...defines,
+            IS_DISCORD_DESKTOP: "false",
+            IS_VESKTOP: "true",
+            IS_EQUIBOP: "false",
+            IS_UPDATER_DISABLED: "true"
+        }
+    },
+    {
+        ...commonOpts,
+        entryPoints: [join(dirname(fileURLToPath(import.meta.url)), "../../src/Vencord.ts")],
+        outfile: "dist/vesktop/vencordDesktopRenderer.js",
+        format: "iife",
+        target: ["esnext"],
+        footer: { js: "//# sourceURL=file:///VencordVesktopRenderer\n" + sourceMapFooter("vencordDesktopRenderer") },
+        globalName: "Vencord",
+        sourcemap,
+        plugins: [
+            globPlugins("vesktop"),
+            ...commonRendererPlugins
+        ],
+        define: {
+            ...defines,
+            IS_DISCORD_DESKTOP: "false",
+            IS_VESKTOP: "true",
+            IS_EQUIBOP: "false",
+            IS_UPDATER_DISABLED: "true"
+        }
+    },
+    {
+        ...nodeCommonOpts,
+        entryPoints: [join(dirname(fileURLToPath(import.meta.url)), "../../src/preload.ts")],
+        outfile: "dist/vesktop/vencordDesktopPreload.js",
+        footer: { js: "//# sourceURL=file:///VencordVesktopPreload\n" + sourceMapFooter("vencordDesktopPreload") },
+        sourcemap,
+        define: {
+            ...defines,
+            IS_DISCORD_DESKTOP: "false",
+            IS_VESKTOP: "true",
+            IS_EQUIBOP: "false",
+            IS_UPDATER_DISABLED: "true"
         }
     }
 ]);
@@ -234,7 +292,7 @@ await Promise.all([
         name: "hymncord",
         main: "patcher.js"
     })),
-    writeFile("dist/equibop/package.json", JSON.stringify({
+    writeFile("dist/hymndesktop/package.json", JSON.stringify({
         name: "hymncord",
         main: "main.js"
     }))
@@ -242,5 +300,5 @@ await Promise.all([
 
 await Promise.all([
     createPackage("dist/desktop", "dist/desktop.asar"),
-    createPackage("dist/equibop", "dist/equibop.asar"),
+    createPackage("dist/hymndesktop", "dist/hymndesktop.asar"),
 ]);

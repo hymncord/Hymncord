@@ -122,6 +122,9 @@ export const CspPolicies: PolicyMap = {
     "sysspa.alyxia.dev": ImageSrc,
 };
 
+// Hymncord Stats heartbeat endpoint, only in builds that configure one
+if (HYMNCORD_STATS_URL) CspPolicies[new URL(HYMNCORD_STATS_URL).host] = ConnectSrc;
+
 const findHeader = (headers: PolicyMap, headerName: Lowercase<string>) => {
     return Object.keys(headers).find(h => h.toLowerCase() === headerName);
 };

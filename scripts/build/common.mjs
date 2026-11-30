@@ -37,6 +37,10 @@ const PackageJSON = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.me
 export const VERSION = PackageJSON.version;
 // https://reproducible-builds.org/docs/source-date-epoch/
 export const BUILD_TIMESTAMP = Number(process.env.SOURCE_DATE_EPOCH) * 1000 || Date.now();
+// Base URL of the Hymncord Stats API (e.g. https://stats.example.com). Empty means the HymncordStats plugin sends nothing.
+export const STATS_API_URL = (process.env.HYMNCORD_STATS_URL ?? "").replace(/\/+$/, "");
+if (STATS_API_URL && !/^https:\/\/[a-z0-9.-]+(:\d+)?(\/[\w./-]*)?$/i.test(STATS_API_URL))
+    throw new Error(`HYMNCORD_STATS_URL must be a plain https:// URL, got "${STATS_API_URL}"`);
 
 export const watch = process.argv.includes("--watch");
 export const IS_DEV = watch || process.argv.includes("--dev");

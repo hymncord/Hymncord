@@ -36,12 +36,20 @@ chmod +x Hymncord-Installer-linux
 ./Hymncord-Installer-linux
 ```
 
-If Discord is installed system-wide (for example from the `.deb`), run it with `sudo`. Flatpak installs are supported; Snap is not.
+If Discord is installed system-wide (for example from the `.deb`, or the Gentoo package in `/opt/discord`), run it with `sudo`, or `doas` on systems without sudo: `doas ./Hymncord-Installer-linux`. Flatpak installs are supported; Snap is not.
 
 ### Browser
 
 - **Chrome, Edge, Brave, Opera:** unzip `Hymncord-Chrome.zip`, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick the unzipped folder.
 - **Firefox:** open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and pick `Hymncord-Firefox.zip`. Firefox forgets temporary add-ons when it closes.
+
+### Vesktop
+
+1. Download `Hymncord-Vesktop.zip` and unzip it somewhere it can stay, for example your Documents folder.
+2. In Vesktop, open **User Settings > Vesktop**, scroll to **Developer Options** and click **Open Developer Settings**. Under **Vencord Location**, click **Change** and choose the unzipped `Hymncord-Vesktop` folder.
+3. Restart Vesktop.
+
+Hymncord can't update itself inside Vesktop. To update, download the zip again and replace the folder's contents. To go back to Vencord, click **Reset** under Vencord Location.
 
 ### After installing
 

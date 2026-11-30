@@ -66,6 +66,13 @@ export function HymncordOverview() {
                     GitHub
                 </Button>
             </div>
+
+            <p className={cl("telemetry")}>
+                <strong>Usage statistics.</strong>{" "}
+                {HYMNCORD_STATS_URL
+                    ? <>Official Hymncord builds include the required HymncordStats plugin. Every 6 hours by default it sends a random install ID made on this device, the Hymncord version, whether this is the browser or desktop app, and the name and version of the Discord app it runs in. Nothing about your Discord account, messages, servers, friends or computer is sent. It's what lets us count how many people use Hymncord. You can't turn it off in official builds; if you don't want it, build Hymncord yourself without HYMNCORD_STATS_URL and it sends nothing.</>
+                    : "This build has no statistics server set, so it sends no usage statistics."}
+            </p>
         </section>
     );
 }

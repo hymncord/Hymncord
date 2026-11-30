@@ -31,6 +31,7 @@ import customIdle from "@plugins/customIdle";
 import { gitHash, gitHashShort } from "@shared/vencordUserAgent";
 import { CONTRIB_ROLE_ID, Devs, DONOR_ROLE_ID, EQUICORD_TEAM, GUILD_ID, SUPPORT_CHANNEL_ID, SUPPORT_CHANNEL_IDS, VC_CONTRIB_ROLE_ID, VC_DONOR_ROLE_ID, VC_GUILD_ID, VC_REGULAR_ROLE_ID, VENCORD_CONTRIB_ROLE_ID } from "@utils/constants";
 import { sendMessage } from "@utils/discord";
+import { equibopAppName } from "@utils/hymncord";
 import { Logger } from "@utils/Logger";
 import { Margins } from "@utils/margins";
 import { isAnyPluginDev, isEquicordGuild, isEquicordSupport, isSupportChannel, tryOrElse } from "@utils/misc";
@@ -99,7 +100,7 @@ export function detectClient(): clientData {
         const isDevBuild = tryOrElse(() => VesktopNative.app.isDevBuild?.(), false);
         const shortHash = equibopGitHash?.slice(0, 7);
         return {
-            name: "Equibop",
+            name: equibopAppName(),
             version: VesktopNative.app.getVersion(),
             spoofed: spoofInfo?.spoofed ? `${platformName()} (spoofed from ${spoofInfo.originalPlatform})` : null,
             dev: isDevBuild,

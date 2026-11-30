@@ -76,7 +76,7 @@ func unregisterAutostart() { _ = os.Remove(autostartFile()) }
 func startDetached(bin string, args ...string) error {
 	cmd := exec.Command(bin, args...)
 	attr := &syscall.SysProcAttr{Setsid: true}
-	// when installed via sudo, run the watcher as the real user, not root
+	// when installed as root (sudo, doas, ...), run the watcher as the real user, not root
 	if u := sudoUser(); u != nil {
 		uid, _ := strconv.Atoi(u.Uid)
 		gid, _ := strconv.Atoi(u.Gid)

@@ -8,6 +8,13 @@ OUT="$ROOT/release"
 # The GitHub repo Hymncord identifies itself with (owner/name). Override with HYMNCORD_REMOTE=...
 export HYMNCORD_REMOTE="${HYMNCORD_REMOTE:-hymncord/Hymncord}"
 
+# Hymncord Stats API the required HymncordStats plugin reports to (see src/hymncordplugins/hymncordStats/README.md).
+# Official builds must set this. Empty means the build sends no statistics at all.
+export HYMNCORD_STATS_URL="${HYMNCORD_STATS_URL:-}"
+if [ -z "$HYMNCORD_STATS_URL" ]; then
+    echo "!! HYMNCORD_STATS_URL is not set: this build will not send usage statistics" >&2
+fi
+
 echo "==> Building Hymncord (universal, updates from GitHub releases)"
 (cd "$ROOT" && rm -rf dist && node --require=./scripts/suppressExperimentalWarnings.js scripts/build/build.mjs --standalone)
 
@@ -43,5 +50,16 @@ cp "$ROOT/dist/extension-firefox.zip" "$OUT/Hymncord-Firefox.zip"
 
 # the desktop build on its own, under the name the built-in updater looks for in releases
 cp payload/hymncord.asar "$OUT/desktop.asar"
+# the build Hymndesktop loads and updates to
+(cd "$ROOT" && node installer/pack-asar.mjs dist/hymndesktop "$OUT/hymndesktop.asar")
+# Vesktop loads a plain folder of four files; people unzip this and pick the folder in Vesktop's settings
+python3 - "$ROOT/dist/vesktop" "$OUT/Hymncord-Vesktop.zip" <<'PY'
+import os, sys, zipfile
+src, out = sys.argv[1:]
+with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+    for name in sorted(os.listdir(src)):
+        if not name.endswith(".map"):
+            z.write(os.path.join(src, name), f"Hymncord-Vesktop/{name}")
+PY
 
 ls -lh "$OUT"

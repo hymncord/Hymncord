@@ -11,3 +11,6 @@ export const HYMNCORD_AUTHOR = { name: "engravable", id: 855730663847493652n };
 
 /** Hymncord's home on the web. Points at GitHub until the website exists. */
 export const HYMNCORD_GITHUB = "https://github.com/hymncord/Hymncord";
+
+/** Name of the Vesktop based app running Hymncord's IS_EQUIBOP build: Hymndesktop identifies itself, anything else is Equibop. */
+export const equibopAppName = () => VesktopNative.app.getName?.() === "Hymndesktop" ? "Hymndesktop" : "Equibop";

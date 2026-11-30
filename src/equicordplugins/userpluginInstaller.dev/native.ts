@@ -24,7 +24,7 @@ const PLUGIN_META_REGEX = new RegExp(String.raw`export default definePlugin\(${C
 // if edited, also edit in misc/constants.ts!!!
 const CLONE_LINK_REGEX = /https:\/\/(?:((?:git(?:hub|lab)\.com|git\.(?:[a-zA-Z0-9]|\.)+|codeberg\.org))\/(?!user-attachments)((?:[a-zA-Z0-9]|-)+)\/((?:[a-zA-Z0-9]|-|\.)+)(?:\.git)?|(plugins\.(nin0)\.dev)\/((?:[a-zA-Z0-9]|-|\.)+))(?:\/)?/;
 
-const vencordPath = ["desktop", "equibop"].includes(basename(__dirname)) ? join(__dirname, "../") : __dirname;
+const vencordPath = ["desktop", "equibop", "hymndesktop"].includes(basename(__dirname)) ? join(__dirname, "../") : __dirname;
 
 export async function ensurePluginsDirectory(_: any) {
     if (!IS_DEV) return;

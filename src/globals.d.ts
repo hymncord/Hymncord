@@ -46,6 +46,8 @@ declare global {
     export var IS_EQUIBOP: boolean;
     export var VERSION: string;
     export var BUILD_TIMESTAMP: number;
+    /** Base URL of the Hymncord Stats API, or "" when the build has none configured */
+    export var HYMNCORD_STATS_URL: string;
     export var DESKTOP_MONACO_EDITOR_URL: string;
 
     export var VencordNative: typeof import("./VencordNative").default;

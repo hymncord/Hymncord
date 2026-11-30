@@ -67,8 +67,8 @@ func main() {
 	if err != nil {
 		fmt.Printf("\n  ✗ %v\n", err)
 		if runtime.GOOS == "linux" && errors.Is(err, fs.ErrPermission) {
-			fmt.Println("\n  Discord is installed in a system folder. Run the installer again with sudo:")
-			fmt.Printf("      sudo %s\n", os.Args[0])
+			fmt.Printf("\n  Discord is installed in a system folder. Run the installer again with %s:\n", rootCmd())
+			fmt.Printf("      %s %s\n", rootCmd(), os.Args[0])
 		}
 		pause()
 		os.Exit(1)
@@ -93,6 +93,9 @@ func menu() error {
 // ---------- install / uninstall ----------
 
 func install(interactive bool) error {
+	if runtime.GOOS != "windows" && os.Geteuid() == 0 && sudoUser() == nil {
+		return errUnknownUser()
+	}
 	installs, err := chooseInstalls(interactive)
 	if err != nil {
 		return err
@@ -205,12 +208,28 @@ func patch(resources, patcherPath string) error {
 		return err
 	}
 	pkg := `{"name":"discord","main":"index.js"}`
-	idx := fmt.Sprintf("require(%s);", jsString(patcherPath))
+	idx := fmt.Sprintf(loaderJS, jsString(patcherPath))
 	if err := os.WriteFile(filepath.Join(appDir, "package.json"), []byte(pkg), 0o644); err != nil {
 		return err
 	}
 	return os.WriteFile(filepath.Join(appDir, "index.js"), []byte(idx), 0o644)
 }
+
+// loaderJS is resources/app/index.js. If Hymncord's file is missing or unreadable (deleted, or installed
+// into a folder Discord's user can't read), it starts the original Discord the way Hymncord's patcher
+// does, instead of crashing on launch.
+const loaderJS = `const hymncord = %s;
+if (require("fs").existsSync(hymncord)) {
+    require(hymncord);
+} else {
+    console.error("[Hymncord] " + hymncord + " not found, starting Discord without Hymncord. Run the Hymncord installer again to fix this.");
+    const { join } = require("path");
+    const asar = join(__dirname, "..", "_app.asar");
+    require.main.filename = join(asar, require(join(asar, "package.json")).main);
+    require("electron").app.setAppPath(asar);
+    require(require.main.filename);
+}
+`
 
 func unpatch(resources string) error {
 	origAsar := filepath.Join(resources, "_app.asar")
@@ -411,7 +430,7 @@ func allowFlatpak(appID, dist string) {
 	}
 }
 
-// When run via sudo, put files in the invoking user's home, not root's.
+// When run as root (sudo, doas, pkexec or su), put files in the invoking user's home, not root's.
 func realHome() string {
 	if u := sudoUser(); u != nil {
 		return u.HomeDir
@@ -420,26 +439,63 @@ func realHome() string {
 	return h
 }
 
+// sudoUser is the person who started the installer when it runs as root, or nil when it can't tell.
+// Discord runs as that person, so Hymncord has to live in their home folder: one in /root is unreadable
+// for them, and Discord crashed on launch because of it.
 func sudoUser() *user.User {
 	if runtime.GOOS == "windows" || os.Geteuid() != 0 {
 		return nil
 	}
-	name := os.Getenv("SUDO_USER")
-	if name == "" {
-		name = os.Getenv("PKEXEC_UID")
-		if name != "" {
-			u, err := user.LookupId(name)
-			if err == nil {
+	byName := func(env string) *user.User {
+		if name := os.Getenv(env); name != "" && name != "root" {
+			if u, err := user.Lookup(name); err == nil {
 				return u
 			}
 		}
 		return nil
 	}
-	u, err := user.Lookup(name)
-	if err != nil {
+	byID := func(id string) *user.User {
+		if id != "" && id != "0" {
+			if u, err := user.LookupId(id); err == nil {
+				return u
+			}
+		}
 		return nil
 	}
-	return u
+	// HYMNCORD_USER lets someone name the user outright when nothing below works
+	for _, env := range []string{"HYMNCORD_USER", "SUDO_USER", "DOAS_USER"} {
+		if u := byName(env); u != nil {
+			return u
+		}
+	}
+	if u := byID(os.Getenv("PKEXEC_UID")); u != nil {
+		return u
+	}
+	// su keeps the login uid of whoever logged in; 4294967295 means it isn't tracked on this system
+	if b, err := os.ReadFile("/proc/self/loginuid"); err == nil {
+		if id := strings.TrimSpace(string(b)); id != "4294967295" {
+			return byID(id)
+		}
+	}
+	return nil
+}
+
+// errUnknownUser stops an install as root when the real user is unknown, instead of quietly
+// installing into root's home where Discord can't read it.
+func errUnknownUser() error {
+	return fmt.Errorf("running as root, but couldn't tell which user Discord belongs to.\n"+
+		"    Run the installer from your normal account with %[1]s:  %[1]s %[2]s\n"+
+		"    or name the user:  HYMNCORD_USER=yourname %[2]s", rootCmd(), os.Args[0])
+}
+
+// rootCmd is how this system runs things as root: sudo, or doas where there's no sudo (common on Gentoo and Alpine).
+func rootCmd() string {
+	if _, err := exec.LookPath("sudo"); err != nil {
+		if _, err := exec.LookPath("doas"); err == nil {
+			return "doas"
+		}
+	}
+	return "sudo"
 }
 
 func chownToRealUser(dir string) {

@@ -24,7 +24,7 @@ import { appendFile, mkdir, readdir, readFile, rm, writeFile } from "fs/promises
 import { join, relative } from "path";
 import Zip from "zip-local";
 
-import { BUILD_TIMESTAMP, buildOrWatchAll, commonOpts, commonRendererPlugins, globPlugins, IS_ANTI_CRASH_TEST, IS_COMPANION_TEST, IS_DEV, IS_REPORTER, IS_STANDALONE, stringifyValues, VERSION } from "./common.mjs";
+import { BUILD_TIMESTAMP, buildOrWatchAll, commonOpts, commonRendererPlugins, globPlugins, IS_ANTI_CRASH_TEST, IS_COMPANION_TEST, IS_DEV, IS_REPORTER, IS_STANDALONE, STATS_API_URL, stringifyValues, VERSION } from "./common.mjs";
 
 /**
  * @type {import("esbuild").BuildOptions}
@@ -54,7 +54,8 @@ const commonOptions = {
         IS_EQUIBOP: false,
         IS_UPDATER_DISABLED: true,
         VERSION,
-        BUILD_TIMESTAMP
+        BUILD_TIMESTAMP,
+        HYMNCORD_STATS_URL: STATS_API_URL
     })
 };
 
