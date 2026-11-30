@@ -1,39 +1,11 @@
 /*
- * Vencord, a modification for Discord's desktop app
- * Copyright (c) 2023 Vendicated and contributors
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
-*/
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 
-/*
-To generate:
-- Visit https://translate.google.com/?sl=auto&tl=en&op=translate
-- Open Language dropdown
-- Open Devtools and use the element picker to pick the root of the language picker
-- Right click on the element in devtools and click "Store as global variable"
-
-copy(Object.fromEntries(
-    Array.from(
-        temp1.querySelectorAll("[data-language-code]"),
-        e => [e.dataset.languageCode, e.children[1].textContent]
-    ).sort((a, b) => a[1] === "Detect language" ? -1 : b[1] === "Detect language" ? 1 : a[1].localeCompare(b[1]))
-))
-*/
-
-export type languages = keyof typeof languages;
-
-export const languages = {
+/** Language codes Google Translate accepts, with their names. "auto" only works as a source. */
+export const GoogleLanguages = {
     "auto": "Detect language",
     "af": "Afrikaans",
     "sq": "Albanian",
@@ -67,8 +39,6 @@ export const languages = {
     "et": "Estonian",
     "ee": "Ewe",
     "tl": "Filipino",
-    "tp": "Toki Pona",
-    "sh": "Shavian",
     "fi": "Finnish",
     "fr": "French",
     "fy": "Frisian",
