@@ -9,16 +9,23 @@
 #   desktop.asar         (what the built-in updater downloads)
 #   Hymncord-Vesktop.zip (the four files Vesktop loads, for people who use Vesktop)
 #   installers + browser extensions (what people download from the Releases page)
+#   external.json + the plugins it lists (Hymncord's Hymncord for Phoenix plugin repo for Discord Phoenix: Hymncord for Phoenix reads
+#   github.com/hymncord/Hymncord/releases/latest/download/external.json when someone adds hymncord/Hymncord)
 # Not uploaded for now: hymndesktop.asar, the build Hymndesktop loads. Add it to FILES once Hymndesktop ships.
 #
 # Needs: a clean, committed working tree and GITHUB_PERSONAL_ACCESS_TOKEN with Contents: read & write.
 # Usage: bash installer/release.sh
+#        HYMNCORD_UPDATE_ONLY=1 bash installer/release.sh
+#          uploads only desktop.asar: people who already have Hymncord get the update, but there's nothing on the
+#          Releases page to install it with (no installers, extensions, Vesktop zip or Phoenix plugins).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 REPO="${HYMNCORD_REMOTE:-hymncord/Hymncord}"
 TAG="v$(date -u +%Y.%m.%d)-$(git rev-parse --short HEAD)"
 FILES="desktop.asar Hymncord-Vesktop.zip Hymncord-Installer.exe Hymncord-Installer-linux Hymncord-Chrome.zip Hymncord-Firefox.zip"
+UPDATE_ONLY="${HYMNCORD_UPDATE_ONLY:-}"
+[ "$UPDATE_ONLY" = 1 ] && FILES="desktop.asar"
 : "${GITHUB_PERSONAL_ACCESS_TOKEN:?Set GITHUB_PERSONAL_ACCESS_TOKEN first}"
 
 if [ -n "$(git status --porcelain)" ]; then
@@ -26,6 +33,11 @@ if [ -n "$(git status --porcelain)" ]; then
     exit 1
 fi
 
+# official releases report to the stats server in .secrets/stats-url (kept out of the repository) unless told otherwise
+if [ -z "${HYMNCORD_STATS_URL+set}" ] && [ -f .secrets/stats-url ]; then
+    HYMNCORD_STATS_URL=$(tr -d '[:space:]' < .secrets/stats-url)
+fi
+export HYMNCORD_STATS_URL="${HYMNCORD_STATS_URL:-}"
 if [ -z "${HYMNCORD_STATS_URL:-}" ] && [ "${HYMNCORD_NO_STATS:-}" != 1 ]; then
     echo "Set HYMNCORD_STATS_URL first: official releases ship the HymncordStats plugin with a server to report to." >&2
     echo "To release without statistics on purpose (the plugin then sends nothing), set HYMNCORD_NO_STATS=1." >&2
@@ -47,11 +59,16 @@ git_push origin HEAD:main
 git_push --delete origin "refs/tags/$TAG" 2>/dev/null || true
 
 echo "==> Publishing $TAG"
-REPO="$REPO" TAG="$TAG" SHA="$SHA" SHORT="$SHORT" FILES="$FILES" python3 - <<'PY'
+REPO="$REPO" TAG="$TAG" SHA="$SHA" SHORT="$SHORT" FILES="$FILES" UPDATE_ONLY="$UPDATE_ONLY" python3 - <<'PY'
 import json, os, subprocess, sys, time, urllib.error, urllib.request
 
 repo, tag, sha, short = os.environ["REPO"], os.environ["TAG"], os.environ["SHA"], os.environ["SHORT"]
 files = os.environ["FILES"].split()
+update_only = os.environ.get("UPDATE_ONLY") == "1"
+# the Phoenix plugins phoenix/build.mjs listed, and the index itself
+if not update_only:
+    with open("release/external.json") as f:
+        files += [p["url"] for p in json.load(f)] + ["external.json"]
 token = os.environ["GITHUB_PERSONAL_ACCESS_TOKEN"]
 # overridable only so the flow can be tested against a fake GitHub
 api_base = os.environ.get("GITHUB_API", "https://api.github.com")
@@ -82,14 +99,17 @@ known = prev and subprocess.run(["git", "cat-file", "-e", prev], capture_output=
 log = subprocess.run(["git", "log", "--no-merges", "--format=- %s", f"{prev}..{sha}" if known else "-1", *([] if known else [sha])],
                      capture_output=True, text=True).stdout.strip() or "- Rebuild"
 
+short_date = time.strftime("%Y-%m-%d", time.gmtime())
+
 # a draft first: invisible to everyone, including the updater, until all files are on it
 release = call("POST", f"{api}/releases", {
     "tag_name": tag,
     # the built-in updater compares this with its own commit to decide whether there's an update
     "target_commitish": sha,
-    "name": f"Hymncord ({time.strftime('%Y-%m-%d', time.gmtime())}, {short})",
+    "name": f"Hymncord ({short_date}, {short})",
     "body": f"## Latest changes\n{log}\n\nThere's only ever one release: it's replaced with every new version.\n"
-            "Desktop users with automatic updates turned on get it on their next Discord start.",
+            + ("This one is an update for existing desktop installs only; nothing to download here.\n" if update_only else "")
+            + "Desktop users with automatic updates turned on get it on their next Discord start.",
     "draft": True,
 })
 rid = release["id"]
@@ -106,5 +126,40 @@ for r in call("GET", f"{api}/releases?per_page=100") or []:
         call("DELETE", f"{api}/releases/{r['id']}")
         print(f"    deleted old release {r['tag_name'] or '(draft)'}")
 
-print(f"==> Done: https://github.com/{repo}/releases/tag/{tag}")
+url = f"https://github.com/{repo}/releases/tag/{tag}"
+
+# announce it in the Discord server's #releases channel, through the webhook in .secrets/release-webhook
+# (or HYMNCORD_RELEASE_WEBHOOK). The release is already out at this point, so a failure here only warns.
+webhook = os.environ.get("HYMNCORD_RELEASE_WEBHOOK", "").strip()
+if not webhook and os.path.exists(".secrets/release-webhook"):
+    webhook = open(".secrets/release-webhook").read().strip()
+if webhook:
+    lines = [l if len(l) <= 120 else l[:117] + "..." for l in log.splitlines()]
+    summary = "\n".join(lines[:10]) + (f"\n…and {len(lines) - 10} more" if len(lines) > 10 else "")
+    embed = {
+        "title": f"Hymncord update ({short_date}, {short})",
+        "url": url,
+        "color": 0xF58A35,
+        "description": f"**What changed**\n{summary}"[:4000],
+        "fields": [
+            {"name": "Desktop", "value": "Updates by itself on the next Discord start, if automatic updates are on.", "inline": False},
+            *([] if update_only else [{"name": "Everything else", "value": f"[Download from the release]({url}): installers, browser extensions, Vesktop. Phoenix plugins update through Hymncord for Phoenix.", "inline": False}]),
+        ],
+        "footer": {"text": f"Commit {short}"},
+        "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
+    req = urllib.request.Request(webhook + "?wait=true", method="POST",
+                                 data=json.dumps({"username": "Hymncord Releases", "embeds": [embed], "allowed_mentions": {"parse": []}}).encode())
+    req.add_header("Content-Type", "application/json")
+    # Discord refuses Python's default user agent
+    req.add_header("User-Agent", "HymncordRelease (https://github.com/hymncord/Hymncord, 1.0)")
+    try:
+        urllib.request.urlopen(req).read()
+        print("    announced in #releases")
+    except Exception as e:
+        print(f"    !! couldn't announce in #releases: {e}", file=sys.stderr)
+else:
+    print("    no release webhook set, not announced in Discord")
+
+print(f"==> Done: {url}")
 PY

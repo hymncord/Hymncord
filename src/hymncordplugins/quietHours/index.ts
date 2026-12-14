@@ -12,6 +12,8 @@ import { Logger } from "@utils/Logger";
 import definePlugin, { OptionType } from "@utils/types";
 import { showToast } from "@webpack/common";
 
+import { isQuiet, TIME_RE } from "./schedule";
+
 interface QuietState {
     /** status to go back to when quiet hours end */
     previous: string;
@@ -20,7 +22,6 @@ interface QuietState {
 const STORE_KEY = "QuietHours_state";
 const StatusSettings = getUserSettingLazy<string>("status", "status")!;
 const logger = new Logger("QuietHours");
-const TIME_RE = /^([01]?\d|2[0-3]):([0-5]\d)$/;
 
 const settings = definePluginSettings({
     start: {
@@ -56,27 +57,6 @@ let timer: ReturnType<typeof setInterval> | null = null;
 
 const save = () => (state ? DataStore.set(STORE_KEY, state) : DataStore.del(STORE_KEY))
     .catch(e => logger.error("Failed to save", e));
-
-const minutesOf = (hhmm: string) => {
-    const m = TIME_RE.exec(hhmm.trim());
-    return m ? Number(m[1]) * 60 + Number(m[2]) : null;
-};
-
-/** Is `date` inside the quiet window? Handles windows that cross midnight. */
-export function isQuiet(date: Date, start: string, end: string, weekendsToo: boolean) {
-    const s = minutesOf(start), e = minutesOf(end);
-    if (s == null || e == null || s === e) return false;
-    const now = date.getHours() * 60 + date.getMinutes();
-    const crossesMidnight = s > e;
-    const inside = crossesMidnight ? now >= s || now < e : now >= s && now < e;
-    if (!inside || weekendsToo) return inside;
-
-    // the night "belongs" to the day it started on
-    const night = new Date(date);
-    if (crossesMidnight && now < e) night.setDate(night.getDate() - 1);
-    const day = night.getDay(); // 5 = Friday, 6 = Saturday
-    return day !== 5 && day !== 6;
-}
 
 async function check() {
     const { start, end, status, weekendsToo } = settings.store;

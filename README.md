@@ -17,7 +17,7 @@ Turn on the ones you want, theme the app your way, and keep it all working throu
 - **Themes.** Use themes from the online gallery or your own files, or tweak anything with QuickCSS.
 - **Your settings, kept safe.** Sync them across devices with Cloud, or save a backup file.
 - **Survives Discord updates.** Hymncord re-applies itself automatically when Discord updates, no reinstall needed.
-- **Desktop and browser.** Works in the Discord app on Windows and Linux, and in Chrome, Edge, Brave, Opera and Firefox.
+- **Desktop and browser.** Works in the Discord app on Windows and Linux, in Vesktop, and in Chrome, Edge, Brave, Opera and Firefox. Hymncord's own plugins are coming to Discord Phoenix too.
 
 ## Install
 
@@ -50,6 +50,10 @@ If Discord is installed system-wide (for example from the `.deb`, or the Gentoo 
 3. Restart Vesktop.
 
 Hymncord can't update itself inside Vesktop. To update, download the zip again and replace the folder's contents. To go back to Vencord, click **Reset** under Vencord Location.
+
+### Discord Phoenix
+
+Phoenix, Discord's new native app, isn't built from web code, so the full Hymncord can't run in it. Hymncord for Phoenix (coming soon) brings Hymncord's own plugins to it, built in: quick-translate, reminders, calc, dnd-timer, pomodoro, quiet-hours, take-a-break, last-seen and lyrics-status. ShrinkUploads isn't available on Phoenix, because Phoenix plugins can't open or re-encode images.
 
 ### After installing
 

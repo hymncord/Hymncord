@@ -14,6 +14,8 @@ import definePlugin from "@utils/types";
 import { Message } from "@vencord/discord-types";
 import { ChannelStore, Menu, NavigationRouter, showToast } from "@webpack/common";
 
+import { parseDuration } from "./duration";
+
 interface Reminder {
     id: string;
     /** unix ms */
@@ -32,21 +34,6 @@ let reminders: Reminder[] = [];
 let timer: ReturnType<typeof setInterval> | null = null;
 
 const save = () => DataStore.set(STORE_KEY, reminders).catch(e => logger.error("Failed to save reminders", e));
-
-/** "20m", "2h", "1h30m", "1d", "45" (minutes) -> milliseconds */
-export function parseDuration(input: string): number | null {
-    const s = input.trim().toLowerCase();
-    if (/^\d+(\.\d+)?$/.test(s)) return Number(s) * 60_000;
-    const units: Record<string, number> = { s: 1_000, m: 60_000, h: 3_600_000, d: 86_400_000, w: 604_800_000 };
-    let total = 0;
-    let matched = "";
-    for (const [part, n, u] of s.matchAll(/(\d+(?:\.\d+)?)\s*(w|d|h|m|s)[a-z]*/g)) {
-        total += Number(n) * units[u];
-        matched += part;
-    }
-    // reject leftovers like "2 bananas"
-    return total > 0 && matched.replace(/\s/g, "") === s.replace(/\s/g, "") ? total : null;
-}
 
 function formatIn(ms: number) {
     const mins = Math.max(1, Math.round(ms / 60_000));

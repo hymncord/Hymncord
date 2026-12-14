@@ -9,7 +9,11 @@ OUT="$ROOT/release"
 export HYMNCORD_REMOTE="${HYMNCORD_REMOTE:-hymncord/Hymncord}"
 
 # Hymncord Stats API the required HymncordStats plugin reports to (see src/hymncordplugins/hymncordStats/README.md).
-# Official builds must set this. Empty means the build sends no statistics at all.
+# The stats server's address isn't in the repository: official builds read it from .secrets/stats-url (gitignored),
+# one line like https://stats.example.com. HYMNCORD_STATS_URL overrides it; set it empty for a build that sends nothing.
+if [ -z "${HYMNCORD_STATS_URL+set}" ] && [ -f "$ROOT/.secrets/stats-url" ]; then
+    HYMNCORD_STATS_URL=$(tr -d '[:space:]' < "$ROOT/.secrets/stats-url")
+fi
 export HYMNCORD_STATS_URL="${HYMNCORD_STATS_URL:-}"
 if [ -z "$HYMNCORD_STATS_URL" ]; then
     echo "!! HYMNCORD_STATS_URL is not set: this build will not send usage statistics" >&2
@@ -61,5 +65,10 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         if not name.endswith(".map"):
             z.write(os.path.join(src, name), f"Hymncord-Vesktop/{name}")
 PY
+
+# Discord Phoenix: the plugins, the external.json plugin index and the bundle Hymncord for Phoenix ships
+echo "==> Phoenix plugins"
+(cd "$ROOT" && node phoenix/build.mjs)
+cp "$ROOT"/dist/phoenix/* "$OUT/"
 
 ls -lh "$OUT"

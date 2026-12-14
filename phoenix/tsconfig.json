@@ -1,0 +1,14 @@
+{
+    // Hymncord for Phoenix runs plugins in QuickJS: no DOM, no Node, only the phoenix global from phoenix.d.ts
+    "compilerOptions": {
+        "lib": ["es2023"],
+        "types": [],
+        "target": "es2023",
+        "module": "esnext",
+        "moduleResolution": "bundler",
+        "strict": true,
+        "noEmit": true,
+        "skipLibCheck": false
+    },
+    "include": ["phoenix.d.ts", "plugins/**/*"]
+}
