@@ -1,6 +1,6 @@
 {
     "name": "hymncord",
-    "version": "1.15.18.2",
+    "version": "1.15.22.1",
     "private": "true",
     "description": "A Discord mod with hundreds of plugins",
     "homepage": "https://github.com/hymncord/Hymncord",
@@ -83,11 +83,10 @@
         "tsx": "catalog:",
         "type-fest": "catalog:",
         "typescript": "catalog:",
-        "typescript-transform-paths": "catalog:",
-        "zip-local": "catalog:"
+        "typescript-transform-paths": "catalog:"
     },
     "engines": {
         "node": ">=22"
     },
-    "packageManager": "pnpm@12.18.0"
+    "packageManager": "pnpm@12.28.0"
 }

@@ -4,9 +4,11 @@
     "description": "A Discord mod with hundreds of plugins from Vencord, Equicord and Hymncord itself.",
     "author": "engravable",
     "icons": {
-        "16": "icon16.png",
-        "48": "icon48.png",
-        "128": "icon.png"
+        "16": "icons/icon-16.png",
+        "32": "icons/icon-32.png",
+        "48": "icons/icon-48.png",
+        "128": "icons/icon-128.png",
+        "256": "icons/icon-256.png"
     },
     "permissions": [
         "webRequest",
@@ -50,12 +52,15 @@
     "browser_specific_settings": {
         "gecko": {
             "id": "hymncord@hymncord.invalid",
-            "strict_min_version": "128.0",
+            "strict_min_version": "142.0",
             "data_collection_permissions": {
                 "required": [
                     "none"
                 ]
             }
+        },
+        "gecko_android": {
+            "strict_min_version": "142.0"
         }
     },
     "homepage_url": "https://github.com/hymncord/Hymncord"

@@ -11,7 +11,8 @@ import { useSettings } from "@api/Settings";
 import { Divider } from "@components/Divider";
 import { FormSwitch } from "@components/FormSwitch";
 import { Heading } from "@components/Heading";
-import { BackupRestoreIcon, CloudIcon, FolderIcon, GithubIcon, LogIcon, PaintbrushIcon, PluginsIcon, RestartIcon } from "@components/Icons";
+import { AppsIcon, BackupRestoreIcon, CloudIcon, FolderIcon, GithubIcon, LogIcon, PaintbrushIcon, PluginsIcon, RestartIcon } from "@components/Icons";
+import { Margins } from "@components/margins";
 import { Notice } from "@components/Notice";
 import { Paragraph } from "@components/Paragraph";
 import { openPluginModal, SettingsTab, wrapTab } from "@components/settings";
@@ -20,7 +21,6 @@ import NoTrack from "@plugins/_core/noTrack";
 import SettingsPlugin from "@plugins/_core/settings";
 import { IS_WINDOWS } from "@utils/constants";
 import { HYMNCORD_GITHUB } from "@utils/hymncord";
-import { Margins } from "@utils/margins";
 import { relaunch } from "@utils/native";
 import { promptToRestart } from "@utils/promptToRestart";
 import { React, SettingsRouter } from "@webpack/common";
@@ -227,8 +227,8 @@ function EquicordSettings() {
                     />
                 )}
                 {IS_DEV && <QuickAction
-                    Icon={PaintbrushIcon}
-                    text="Open Component Playground"
+                    Icon={AppsIcon}
+                    text="Component Playground"
                     action={() => openPlayground()}
                 />}
             </QuickActionCard>

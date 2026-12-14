@@ -47,3 +47,4 @@ release/
 installer/bin/
 installer/payload/
 installer/*.syso
+.env

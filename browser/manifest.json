@@ -5,9 +5,11 @@
     "description": "A Discord mod with hundreds of plugins from Vencord, Equicord and Hymncord itself.",
     "author": "engravable",
     "icons": {
-        "16": "icon16.png",
-        "48": "icon48.png",
-        "128": "icon.png"
+        "16": "icons/icon-16.png",
+        "32": "icons/icon-32.png",
+        "48": "icons/icon-48.png",
+        "128": "icons/icon-128.png",
+        "256": "icons/icon-256.png"
     },
     "host_permissions": [
         "*://*.discord.com/*"
